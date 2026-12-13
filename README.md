@@ -126,4 +126,27 @@ Consequently, the falling transition at C propagates through the input buffer, C
 | `sweep_scales.py` | Parameter sweep across sizing configurations |
 | `full-adder.sp` | Initial HSPICE circuit netlist |
 | `full-adder_opt.sp` | Optimized HSPICE circuit netlist |
-| `full-ad
+| `full-adder_opt_test.sp` | Optimized design simulation and testbench |
+| `mylibrary_full_adder.sp` | Custom full-adder transistor-level netlist |
+| `all_cases.csv` | Functional verification results |
+| `search_log.csv` | Optimization search results |
+
+## Key Learning Outcomes
+
+- Transistor-level CMOS combinational logic design.
+- CMOS NMOS and PMOS transistor sizing.
+- Logical-effort-based delay analysis and transistor sizing exploration.
+- HSPICE transient simulation and propagation-delay measurement.
+- Automated circuit optimization and functional verification using Python.
+- Critical-path identification and timing characterization.
+- Tradeoffs between transistor sizing, drive strength, parasitic capacitance, and circuit delay.
+
+## Tools & Technologies
+
+Synopsys Custom Compiler · Synopsys HSPICE · Python · CMOS · NMOS/PMOS · Transistor-Level Design · Circuit Optimization · Digital IC Design
+
+## About
+
+Developed as part of the EE103 VLSI Design coursework at Tufts University.
+
+**Note:** Running the HSPICE simulations requires access to Synopsys HSPICE and the SAED32 technology libraries. Proprietary technology models and libraries are not included in this repository.
