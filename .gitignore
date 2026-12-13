@@ -1,0 +1,40 @@
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# HSPICE generated simulation outputs
+*.ic0
+*.mt0
+*.mt1
+*.mt2
+*.mt3
+*.mt4
+*.pa0
+*.st0
+*.tr0
+*.tr1
+*.tr2
+*.tr3
+*.tr4
+*.ac0
+*.sw0
+
+# Synopsys generated logs
+sxcmd.log*
+*.log
+
+# Generated simulation directories
+all_cases/
+logic_runs/
+search_runs/
+
+# Temporary files
+*.tmp
+*.bak
+*.temp
+
+# Synopsys Custom Compiler user settings and workspace
+synopsys_custom/
