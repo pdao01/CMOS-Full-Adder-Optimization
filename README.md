@@ -1,90 +1,129 @@
-# CMOS-Full-Adder-Optimization
-Transistor-level CMOS full adder design and optimization, focusing on transistor sizing, propagation delay minimization, and circuit performance characterization using Synopsys Custom Compiler and HSPICE.
+# CMOS Full-Adder Design & Transistor-Level Optimization
 
-# CMOS Full Adder Design & Timing Optimization
+Transistor-level CMOS full-adder design, functional verification, and propagation-delay optimization using Synopsys Custom Compiler, HSPICE, and Python.
 
 ## Overview
 
-This project focuses on the transistor-level design and optimization of a CMOS full adder, with an emphasis on minimizing propagation delay through transistor sizing.
+This project involves the design and optimization of a 3-input CMOS population counter, functionally equivalent to a 1-bit full adder. The circuit operates on three binary inputs and produces two outputs: a Sum output representing the parity of the inputs and a Carry output indicating whether at least two inputs are HIGH.
 
-The full adder is implemented using CMOS transistor logic and evaluated through circuit-level simulations. Different NMOS and PMOS transistor widths are explored to investigate their impact on circuit timing performance and identify an optimized sizing configuration.
+The design is implemented using transistor-level CMOS logic. HSPICE is used for circuit simulation, functional verification, and propagation-delay characterization, while Python scripts automate transistor sizing optimization, parameter sweeps, and simulation-based testing.
 
-The project uses Synopsys Custom Compiler for circuit design and HSPICE for simulation and performance analysis.
+The primary objective is to minimize worst-case propagation delay while maintaining correct circuit functionality and satisfying transistor-sizing and output-loading constraints.
 
-## Design Specifications
+## Circuit Specifications
 
-The full adder performs binary addition of three 1-bit inputs and produces a Sum output and a Carry-out output.
-
-**Inputs:**
+**Inputs**
 - A: First binary input
 - B: Second binary input
-- Cin: Carry-in
+- C: Third binary input (carry-in)
 
-**Outputs:**
-- Sum: Sum output
-- Cout: Carry-out
+**Outputs**
+- Y: Sum output
+- X: Carry output
 
 ### Functional Equations
 
-- Sum = A ⊕ B ⊕ Cin
-- Cout = AB + ACin + BCin
+The circuit implements the following Boolean functions:
 
-## Project Objectives
+\[
+Y=A\oplus B\oplus C
+\]
 
-- Implement a functional CMOS full adder at the transistor level.
-- Verify circuit functionality across all eight possible input combinations.
-- Investigate the impact of NMOS and PMOS transistor sizing on propagation delay.
-- Optimize transistor widths to minimize circuit timing delay.
-- Analyze timing characteristics and compare baseline and optimized designs.
+\[
+X=AB+AC+BC
+\]
+
+The Sum output is HIGH when an odd number of inputs are HIGH, while the Carry output is HIGH when at least two inputs are HIGH.
+
+## Design Objectives
+
+- Implement a functional transistor-level CMOS full adder.
+- Verify functionality across all eight possible input combinations.
+- Minimize transistor count while satisfying circuit constraints.
+- Optimize NMOS and PMOS transistor widths to reduce propagation delay.
+- Characterize input-to-output timing across different switching conditions.
+- Identify the critical timing path and worst-case propagation delay.
+- Evaluate the effects of input and output buffering on circuit performance.
 
 ## Design & Simulation Tools
 
 | Tool | Application |
 |---|---|
 | Synopsys Custom Compiler | Schematic capture and transistor-level circuit design |
-| HSPICE | Circuit simulation and timing analysis |
-| CMOS Technology | NMOS and PMOS transistor implementation |
+| Synopsys HSPICE | Transient simulation, functional verification, and timing analysis |
+| Python | Automated netlist generation, transistor sizing optimization, parameter sweeps, and verification |
+| SAED32 EDK | CMOS technology models used for circuit simulation |
 
 ## Optimization Methodology
 
-Transistor sizing plays an important role in determining CMOS circuit performance. Variations in transistor width affect drive strength, parasitic capacitance, and switching behavior.
+The optimization process combines transistor-level circuit design, analytical sizing exploration, and HSPICE-based performance evaluation.
 
-The optimization process involves:
+### 1. Circuit Implementation
+- Construct the Sum and Carry logic using CMOS transistor networks.
+- Implement input and output buffering.
+- Export transistor-level netlists for HSPICE simulation.
 
-1. Establishing an initial transistor sizing configuration.
-2. Simulating the full adder using HSPICE.
-3. Measuring propagation delays across relevant input-to-output transitions.
-4. Sweeping transistor widths to evaluate timing performance.
-5. Identifying the sizing configuration that minimizes the selected delay metric.
-6. Comparing the optimized design against the baseline implementation.
+### 2. Functional Verification
+- Evaluate all eight possible input combinations.
+- Automate input-transition testing using Python.
+- Verify output logic behavior and measure transient responses under different switching conditions.
 
-## Results & Performance Analysis
+### 3. Transistor Sizing Optimization
+- Explore NMOS and PMOS width variations across the permitted sizing range.
+- Investigate the effects of transistor sizing on drive strength, parasitic capacitance, and propagation delay.
+- Optimize the Sum and Carry logic transistor widths.
+- Evaluate additional input and output buffer sizing to improve overall timing performance.
 
-*Results will be updated upon completion of circuit optimization and simulation.*
+### 4. Timing Characterization
+- Measure propagation delays for different input-to-output transitions.
+- Evaluate switching conditions and transition directions.
+- Identify the worst-case delay and corresponding critical path.
+- Use HSPICE simulation results to evaluate the final optimized configuration.
 
-| Metric | Baseline | Optimized |
-|---|---|---|
-| NMOS Width | TBD | TBD |
-| PMOS Width | TBD | TBD |
-| Propagation Delay | TBD | TBD |
-| Transistor Count | TBD | TBD |
+Python scripts automate the optimization and simulation workflow, enabling systematic exploration of transistor sizing configurations and switching conditions.
 
-### Simulation Results
+## Final Optimization Results
 
-- Transient response: TBD
-- Sum output timing: TBD
-- Carry-out timing: TBD
-- Optimized transistor sizing: TBD
+The final optimized design was evaluated using HSPICE transient simulations.
 
+| Metric | Final Result |
+|---|---|
+| Worst-case propagation delay | **334.67 ps** |
+| Critical input transition | C falling (1 → 0) |
+| Critical output transition | X falling (1 → 0) |
+| Critical input configuration | A = 0, B = 1 |
+| Output loading | H = 128 |
 
-## Key Learning Outcomes
+### Critical Path Analysis
 
-- Transistor-level CMOS digital circuit design.
-- NMOS and PMOS sizing and optimization.
-- HSPICE-based circuit simulation and characterization.
-- Propagation delay analysis and timing optimization.
-- Understanding the tradeoffs between transistor sizing and circuit performance.
+The worst-case measured transition occurs when:
 
-## About
+- A = 0
+- B = 1
+- C transitions from 1 to 0
+- Carry output X transitions from 1 to 0
 
-Developed as part of the Tufts University undergraduate Electrical Engineering VLSI coursework (EE103), exploring CMOS digital circuit implementation and transistor-level performance optimization.
+Under this input configuration, the Carry function reduces to:
+
+\[
+X=AB+AC+BC=C
+\]
+
+Consequently, the falling transition at C propagates through the input buffer, Carry logic, and output inverter chain to produce the falling transition at X.
+
+**Measured worst-case propagation delay: 334.67 ps.**
+
+## Repository Structure
+
+| File | Description |
+|---|---|
+| `fa_netlist.py` | Python-based netlist generation |
+| `fa_opt.py` | Transistor sizing optimization |
+| `hspice_search.py` | Automated HSPICE-based optimization search |
+| `logic_tests.py` | Functional and waveform-quality verification |
+| `run_all_cases.py` | Automated execution of test cases |
+| `scaling_optimization.py` | Transistor sizing and scaling optimization |
+| `sweep_scales.py` | Parameter sweep across sizing configurations |
+| `full-adder.sp` | Initial HSPICE circuit netlist |
+| `full-adder_opt.sp` | Optimized HSPICE circuit netlist |
+| `full-ad
