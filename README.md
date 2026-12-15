@@ -4,11 +4,15 @@ Transistor-level CMOS full-adder design, functional verification, and propagatio
 
 ## Overview
 
-This project involves the design and optimization of a 3-input CMOS population counter, functionally equivalent to a 1-bit full adder. The circuit operates on three binary inputs and produces two outputs: a Sum output representing the parity of the inputs and a Carry output indicating whether at least two inputs are HIGH.
+This project focuses on the transistor-level design and timing optimization of a 3-input CMOS population counter, functionally equivalent to a 1-bit full adder.
 
-The design is implemented using transistor-level CMOS logic. HSPICE is used for circuit simulation, functional verification, and propagation-delay characterization, while Python scripts automate transistor sizing optimization, parameter sweeps, and simulation-based testing.
+The circuit processes three binary inputs and produces two outputs:
+- **Sum (Y):** Parity of the three inputs.
+- **Carry (X):** HIGH when at least two inputs are HIGH.
 
-The primary objective is to minimize worst-case propagation delay while maintaining correct circuit functionality and satisfying transistor-sizing and output-loading constraints.
+The primary objective is to minimize worst-case propagation delay while maintaining correct functionality and satisfying transistor-sizing and output-loading constraints.
+
+The optimization workflow combines Python-based logical-effort modeling with HSPICE transient simulations. Python was used to identify promising initial configurations and automate parameter sweeps, while HSPICE provided transistor-level timing measurements for final optimization.
 
 ## Circuit Specifications
 
@@ -39,11 +43,11 @@ The Sum output is HIGH when an odd number of inputs are HIGH, while the Carry ou
 
 - Implement a functional transistor-level CMOS full adder.
 - Verify functionality across all eight possible input combinations.
-- Minimize transistor count while satisfying circuit constraints.
-- Optimize NMOS and PMOS transistor widths to reduce propagation delay.
-- Characterize input-to-output timing across different switching conditions.
-- Identify the critical timing path and worst-case propagation delay.
-- Evaluate the effects of input and output buffering on circuit performance.
+- Minimize propagation delay under the specified transistor-sizing and output-loading constraints.
+- Optimize NMOS and PMOS transistor widths.
+- Determine effective input and output buffer configurations.
+- Characterize rise and fall delays across different input-switching conditions.
+- Identify the worst-case timing path from primary inputs to outputs.
 
 ## Design & Simulation Tools
 
@@ -51,67 +55,139 @@ The Sum output is HIGH when an odd number of inputs are HIGH, while the Carry ou
 |---|---|
 | Synopsys Custom Compiler | Schematic capture and transistor-level circuit design |
 | Synopsys HSPICE | Transient simulation, functional verification, and timing analysis |
-| Python | Automated netlist generation, transistor sizing optimization, parameter sweeps, and verification |
+| Python | Logical-effort modeling, automated netlist generation, transistor sizing, and parameter sweeps |
 | SAED32 EDK | CMOS technology models used for circuit simulation |
 
 ## Optimization Methodology
 
-The optimization process combines transistor-level circuit design, analytical sizing exploration, and HSPICE-based performance evaluation.
+The optimization process evolved through several stages, combining analytical modeling, systematic parameter sweeps, and transistor-level simulation.
 
-### 1. Circuit Implementation
-- Construct the Sum and Carry logic using CMOS transistor networks.
-- Implement input and output buffering.
-- Export transistor-level netlists for HSPICE simulation.
+### 1. Initial Logical-Effort Optimization
 
-### 2. Functional Verification
-- Evaluate all eight possible input combinations.
-- Automate input-transition testing using Python.
-- Verify output logic behavior and measure transient responses under different switching conditions.
+A Python-based logical-effort model was developed to estimate propagation delay and determine an initial transistor-sizing configuration.
 
-### 3. Transistor Sizing Optimization
-- Explore NMOS and PMOS width variations across the permitted sizing range.
-- Investigate the effects of transistor sizing on drive strength, parasitic capacitance, and propagation delay.
-- Optimize the Sum and Carry logic transistor widths.
-- Evaluate additional input and output buffer sizing to improve overall timing performance.
+The initial sweep produced a delay of **34.27 τ**, with both logic gates at their minimum permitted sizes.
 
-### 4. Timing Characterization
-- Measure propagation delays for different input-to-output transitions.
-- Evaluate switching conditions and transition directions.
-- Identify the worst-case delay and corresponding critical path.
-- Use HSPICE simulation results to evaluate the final optimized configuration.
+Increasing the input-buffer sizing improved the estimated delay to **33.47 τ**.
 
-Python scripts automate the optimization and simulation workflow, enabling systematic exploration of transistor sizing configurations and switching conditions.
+The logical-effort model also provided insight into the number of buffer stages needed to drive the large output load.
+
+### 2. HSPICE Validation
+
+The initial optimized configuration was simulated in HSPICE to evaluate actual transistor-level timing.
+
+The measured worst-case delay was **466.2754 ps**, establishing the baseline for further optimization.
+
+HSPICE simulation was necessary because the analytical model does not fully capture effects such as input slew, internal gate capacitance, and transistor-level parasitics.
+
+### 3. Iterative Parameter Sweeps
+
+The built-in HSPICE optimizer did not consistently improve the circuit's delay. Instead, individual transistor widths were swept systematically to evaluate their effects on overall timing.
+
+A custom Python script was then developed to fine-tune the sweep resolution for each parameter, producing a more refined configuration.
+
+This reduced the worst-case delay to **464.2846 ps**.
+
+### 4. Individual Transistor Width Optimization
+
+In the final optimization stage, every transistor was assigned an independent width rather than sharing sizing parameters across groups.
+
+A systematic HSPICE-based search was performed, changing individual widths and repeating the process until further improvements became negligible.
+
+The final configuration achieved a worst-case propagation delay of **453.18 ps**, a **2.4% improvement** over the previous configuration.
+
+This optimization was performed while preserving the existing circuit topology and buffer arrangement.
 
 ## Final Optimization Results
 
-The final optimized design was evaluated using HSPICE transient simulations.
+<badge color="success">Final optimized design</badge>
 
 | Metric | Final Result |
 |---|---|
-| Worst-case propagation delay | **334.67 ps** |
-| Critical input transition | C falling (1 → 0) |
-| Critical output transition | X falling (1 → 0) |
-| Critical input configuration | A = 0, B = 1 |
+| Worst-case propagation delay | **453.18 ps** |
+| Critical input transition | B (input switching) |
+| Critical output | X (Carry) |
+| Critical path | B → X |
 | Output loading | H = 128 |
+| Input-buffer stages | 4 inverters per input |
+| Sum output-buffer stages | 2 inverters |
+| Carry output-buffer stages | 2 inverters |
+| PMOS/NMOS width ratio in inverters | 2:1 |
 
-### Critical Path Analysis
+### Critical Path and Timing Characterization
 
-The worst-case measured transition occurs when:
+The final design was evaluated across **12 switching conditions**:
 
-- A = 0
-- B = 1
-- C transitions from 1 to 0
-- Carry output X transitions from 1 to 0
+- Three possible switching inputs (A, B, and C).
+- Four possible combinations of the other two static inputs for each switching input.
 
-Under this input configuration, the Carry function reduces to:
+Both rising and falling output transitions were evaluated for the Sum and Carry outputs.
 
-\[
-X=AB+AC+BC=C
-\]
+The worst-case propagation delay was measured from the **primary circuit inputs to the final outputs**, including all input and output buffering stages.
 
-Consequently, the falling transition at C propagates through the input buffer, Carry logic, and output inverter chain to produce the falling transition at X.
+The critical transition occurs along the B → X path, with a measured delay of **453.18 ps**.
 
-**Measured worst-case propagation delay: 334.67 ps.**
+Additionally, the rise and fall delays of each output were balanced to within approximately **3%**, indicating relatively symmetric output timing.
+
+### Final Buffer Configuration
+
+The final circuit uses:
+
+- **Four inverters on each primary input**, with the first two serving as the required input buffers.
+- **Two additional inverters after the Sum logic gate.**
+- **Two additional inverters after the Carry logic gate.**
+- A PMOS-to-NMOS width ratio of 2:1 in every inverter, producing non-skewed inverter configurations.
+
+The buffer arrangement was selected to progressively increase drive strength while avoiding excessive loading on preceding stages.
+
+## Key Engineering Insights
+
+### 1. Output Load Determines Buffer Requirements
+
+The output load was 128 times the unit inverter load, requiring significant signal amplification between the primary inputs and final outputs.
+
+The optimal design used approximately seven inverter stages along the input-to-output path. This is consistent with the principle that each stage should increase its electrical effort by approximately 3–4 times.
+
+Adding too many stages introduces unnecessary inverter delay, while too few stages place excessive loading on individual transistors.
+
+### 2. Input Buffering and Logic Gate Sizing Must Be Optimized Together
+
+Increasing the Sum and Carry gate sizes improves their drive strength but also increases the capacitive load seen by the preceding input buffers.
+
+This creates a tradeoff between logic-gate drive strength and the delay of upstream stages.
+
+Adding appropriate input-buffer stages allows larger logic gates to drive the output without excessively loading the primary inputs.
+
+### 3. Logical-Effort Modeling vs. Transistor-Level Simulation
+
+The Python logical-effort model provided an effective starting point for estimating buffer sizing and identifying promising configurations.
+
+However, HSPICE was essential for final optimization because it captures transistor-level effects, including input slew and internal gate capacitance.
+
+The HSPICE automatic optimizer was not consistently effective for this circuit, where delay improvements from individual sizing changes were relatively small. Systematic parameter sweeps provided more reliable results.
+
+### 4. Diminishing Returns from Individual Transistor Sizing
+
+Allowing every transistor to have an independent width improved the worst-case delay by only 2.4%.
+
+This suggests that the logical-effort-guided design was already relatively close to the best configuration achievable with the existing circuit topology.
+
+An exhaustive search was impractical: 52 independently sized transistors would create an enormous combinatorial search space. Instead, an iterative coordinate-wise search was used to refine individual transistor widths.
+
+### 5. Worst-Case Timing Requires Comprehensive Input Testing
+
+Propagation delay depends on which input switches and the static values of the other inputs.
+
+Consequently, evaluating only one representative input transition can miss the actual critical path.
+
+Testing all 12 switching conditions and measuring both rise and fall delays provided a more complete characterization of circuit timing.
+
+## Limitations and Future Improvements
+
+- **Optimization scope:** The search starts from a logical-effort-guided design and primarily explores transistor widths. It identifies a locally optimized configuration rather than proving a global minimum. Alternative buffer counts, placements, or logic topologies could produce better results.
+- **Layout parasitics:** The current results are based on schematic-level transistor simulations. Physical layout and extracted interconnect parasitics could increase the actual propagation delay.
+- **Sum-gate input capacitance:** The B input of the Sum gate presents the heaviest load. Exploring alternative Sum-gate topologies with lower input capacitance at B could provide further timing improvements.
+- **Optimization strategy:** More advanced optimization methods could explore interactions between transistor widths more efficiently than coordinate-wise searches.
 
 ## Repository Structure
 
@@ -123,7 +199,7 @@ Consequently, the falling transition at C propagates through the input buffer, C
 | `logic_tests.py` | Functional and waveform-quality verification |
 | `run_all_cases.py` | Automated execution of test cases |
 | `scaling_optimization.py` | Transistor sizing and scaling optimization |
-| `sweep_scales.py` | Parameter sweep across sizing configurations |
+| `sweep_scales.py` | Parameter sweeps across sizing configurations |
 | `full-adder.sp` | Initial HSPICE circuit netlist |
 | `full-adder_opt.sp` | Optimized HSPICE circuit netlist |
 | `full-adder_opt_test.sp` | Optimized design simulation and testbench |
@@ -134,16 +210,16 @@ Consequently, the falling transition at C propagates through the input buffer, C
 ## Key Learning Outcomes
 
 - Transistor-level CMOS combinational logic design.
-- CMOS NMOS and PMOS transistor sizing.
-- Logical-effort-based delay analysis and transistor sizing exploration.
-- HSPICE transient simulation and propagation-delay measurement.
-- Automated circuit optimization and functional verification using Python.
-- Critical-path identification and timing characterization.
-- Tradeoffs between transistor sizing, drive strength, parasitic capacitance, and circuit delay.
+- Logical-effort-based buffer sizing and delay optimization.
+- NMOS and PMOS transistor sizing and drive-strength optimization.
+- HSPICE transient simulation and propagation-delay characterization.
+- Python automation for transistor sizing and simulation-based optimization.
+- Critical-path identification across multiple input-switching conditions.
+- Tradeoffs between transistor drive strength, parasitic capacitance, buffering, and propagation delay.
 
 ## Tools & Technologies
 
-Synopsys Custom Compiler · Synopsys HSPICE · Python · CMOS · NMOS/PMOS · Transistor-Level Design · Circuit Optimization · Digital IC Design
+Synopsys Custom Compiler · Synopsys HSPICE · Python · CMOS · NMOS/PMOS · Logical Effort · Transistor-Level Design · Digital IC Design · Circuit Optimization
 
 ## About
 

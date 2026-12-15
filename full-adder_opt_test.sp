@@ -26,45 +26,6 @@ vgnd gnd 0 0v
 ********************************************************************************
 .param rp = 2                                   * P/N width ratio of every gate
 
-*Results from the first run
-* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
-* .param wb3 = 8.855u            * inv3 (complement signals a_not/b_not/c_not)
-* .param wb4 = 5.750u            * inv4 (true signals a/b/c)
-
-* .param wsn = 4.535u            * sum gate   (every nmos; output nety)
-* .param wcn = 1.165u            * carry gate (every nmos; output netx)
-
-* .param wy1 = 4.695u            * sum   output inverter 1
-* .param wy2 = 10.560u           * sum   output inverter 2 (drives the load)
-* .param wx1 = 1.815u            * carry output inverter 1
-* .param wx2 = 6.830u            * carry output inverter 2 (drives the load)
-
-*Python optimization
-* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
-* .param wb3 = 3.425u            * inv3 (complement signals a_not/b_not/c_not)
-* .param wb4 = 4.551u            * inv4 (true signals a/b/c)
-
-* .param wsn = 3.159u            * sum gate   (every nmos; output nety)
-* .param wcn = 0.704u            * carry gate (every nmos; output netx)
-
-* .param wy1 = 3.492u            * sum   output inverter 1
-* .param wy2 = 11.58u           * sum   output inverter 2 (drives the load)
-* .param wx1 = 1.681u            * carry output inverter 1
-* .param wx2 = 8.035u            * carry output inverter 2 (drives the load)
-
-*initial hspice coarse sweep
-* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
-* .param wb3 = 3.675u            * inv3 (complement signals a_not/b_not/c_not)
-* .param wb4 = 4.1u            * inv4 (true signals a/b/c)
-
-* .param wsn = 2.75u            * sum gate   (every nmos; output nety)
-* .param wcn = 0.75u            * carry gate (every nmos; output netx)
-
-* .param wy1 = 3.05u            * sum   output inverter 1
-* .param wy2 = 12u           * sum   output inverter 2 (drives the load)
-* .param wx1 = 1.8u            * carry output inverter 1
-* .param wx2 = 6.5u            * carry output inverter 2 (drives the load)
-
 *refined hspice sweep
 .param wb2 = 1.014u
 .param wb3 = 3.575u
@@ -191,10 +152,6 @@ cloady y gnd 350.4512f
 vinputa a_in gnd DC 0
 vinputc b_in gnd DC vdd
 vinputb c_in gnd pulse 0 vdd del trf trf pw_b per_b
-
-* To check the other inputs afterwards, use one of these instead (only one input switches):
-*  A switching:  va a_in = pulse, vb b_in = DC 0,   vc c_in = DC vdd   (and trigger from v(xfadder0.net196))
-*  C switching:  va a_in = DC 0,  vb b_in = DC vdd, vc c_in = pulse    (and trigger from v(xfadder0.net204))
 
 ********************************************************************************
 * 3. MEASUREMENTS: ONLY INPUT B SWITCHING  (2nd edges, to skip start-up effects)
