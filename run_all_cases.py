@@ -9,7 +9,8 @@ and .option post are replaced by the ones generated here, everything else (circu
 import re, sys, os, subprocess, itertools, math, csv
 
 HSPICE  = os.environ.get("HSPICE_CMD", "hspice")
-BUF_OUT = {'a': 'xfadder0.net196', 'b': 'xfadder0.net200', 'c': 'xfadder0.net204'}   # output of buffer inverter 2 of each input
+# BUF_OUT = {'a': 'xfadder0.net196', 'b': 'xfadder0.net200', 'c': 'xfadder0.net204'}   # output of buffer inverter 2 of each input
+BUF_OUT = {'a': 'a_in', 'b': 'b_in', 'c': 'c_in'}   # primary inputs
 PIN     = {'a': 'a_in', 'b': 'b_in', 'c': 'c_in'}
 WORKDIR = 'all_cases'
 VDD     = 1.05                                  # supply voltage (only used to convert the glitch measurement)

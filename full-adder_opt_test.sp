@@ -26,17 +26,56 @@ vgnd gnd 0 0v
 ********************************************************************************
 .param rp = 2                                   * P/N width ratio of every gate
 
-.param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
-.param wb3 = 8.855u            * inv3 (complement signals a_not/b_not/c_not)
-.param wb4 = 5.750u            * inv4 (true signals a/b/c)
+*Results from the first run
+* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
+* .param wb3 = 8.855u            * inv3 (complement signals a_not/b_not/c_not)
+* .param wb4 = 5.750u            * inv4 (true signals a/b/c)
 
-.param wsn = 4.535u            * sum gate   (every nmos; output nety)
-.param wcn = 1.165u            * carry gate (every nmos; output netx)
+* .param wsn = 4.535u            * sum gate   (every nmos; output nety)
+* .param wcn = 1.165u            * carry gate (every nmos; output netx)
 
-.param wy1 = 4.695u            * sum   output inverter 1
-.param wy2 = 10.560u           * sum   output inverter 2 (drives the load)
-.param wx1 = 1.815u            * carry output inverter 1
-.param wx2 = 6.830u            * carry output inverter 2 (drives the load)
+* .param wy1 = 4.695u            * sum   output inverter 1
+* .param wy2 = 10.560u           * sum   output inverter 2 (drives the load)
+* .param wx1 = 1.815u            * carry output inverter 1
+* .param wx2 = 6.830u            * carry output inverter 2 (drives the load)
+
+*Python optimization
+* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
+* .param wb3 = 3.425u            * inv3 (complement signals a_not/b_not/c_not)
+* .param wb4 = 4.551u            * inv4 (true signals a/b/c)
+
+* .param wsn = 3.159u            * sum gate   (every nmos; output nety)
+* .param wcn = 0.704u            * carry gate (every nmos; output netx)
+
+* .param wy1 = 3.492u            * sum   output inverter 1
+* .param wy2 = 11.58u           * sum   output inverter 2 (drives the load)
+* .param wx1 = 1.681u            * carry output inverter 1
+* .param wx2 = 8.035u            * carry output inverter 2 (drives the load)
+
+*initial hspice coarse sweep
+* .param wb2 = 1.014u            * inv2 (second inverter of the input buffer; its output is the buffer output)
+* .param wb3 = 3.675u            * inv3 (complement signals a_not/b_not/c_not)
+* .param wb4 = 4.1u            * inv4 (true signals a/b/c)
+
+* .param wsn = 2.75u            * sum gate   (every nmos; output nety)
+* .param wcn = 0.75u            * carry gate (every nmos; output netx)
+
+* .param wy1 = 3.05u            * sum   output inverter 1
+* .param wy2 = 12u           * sum   output inverter 2 (drives the load)
+* .param wx1 = 1.8u            * carry output inverter 1
+* .param wx2 = 6.5u            * carry output inverter 2 (drives the load)
+
+*refined hspice sweep
+.param wb2 = 1.014u
+.param wb3 = 3.575u
+.param wb4 = 4.670u
+.param wsn = 3.345u
+.param wcn = 0.765u
+.param wy1 = 4.160u
+.param wy2 = 9.930u
+.param wx1 = 1.730u
+.param wx2 = 7.235u
+
 
 ********************************************************************************
 * Library          : mylibrary
@@ -144,7 +183,7 @@ cloady y gnd 350.4512f
 * vinputc c_in gnd pulse 0 vdd del trf trf pw_c per_c
 
 *TEST 2: only input B switching (a=0, c=1 -> sum = NOT b, carry = b, so both outputs toggle)
-* vinputa a_in gnd DC 0
+* vinputa a_in gnd DC vdd
 * vinputb b_in gnd pulse 0 vdd del trf trf pw_b per_b
 * vinputc c_in gnd DC 0
 
@@ -165,22 +204,21 @@ vinputb c_in gnd pulse 0 vdd del trf trf pw_b per_b
 ********************************************************************************
 * x = carry = b  (non-inverting) : b rise -> x rise, b fall -> x fall
 * y = sum = NOT b (inverting)    : b rise -> y fall, b fall -> y rise
-*200 for b
-*204 for c
+
 .measure tran tplh_x
-+ trig v(xfadder0.net204) val='vdd*0.5' rise=2
++ trig v(c_in) val='vdd*0.5' rise=2
 + targ v(x)               val='vdd*0.5' rise=2
 
 .measure tran tphl_x
-+ trig v(xfadder0.net204) val='vdd*0.5' fall=2
++ trig v(c_in) val='vdd*0.5' fall=2
 + targ v(x)               val='vdd*0.5' fall=2
 
 .measure tran tphl_y
-+ trig v(xfadder0.net204) val='vdd*0.5' rise=2
++ trig v(c_in) val='vdd*0.5' rise=2
 + targ v(y)               val='vdd*0.5' fall=2
 
 .measure tran tplh_y
-+ trig v(xfadder0.net204) val='vdd*0.5' fall=2
++ trig v(c_in) val='vdd*0.5' fall=2
 + targ v(y)               val='vdd*0.5' rise=2
 
 .measure tran tp_x PARAM='(tphl_x+tplh_x)/2'
@@ -188,6 +226,26 @@ vinputb c_in gnd pulse 0 vdd del trf trf pw_b per_b
 
 * Objective: the WORST of the four delays (used only when optimizing)
 .measure tran dmax PARAM='max(max(tphl_x,tplh_x),max(tphl_y,tplh_y))' GOAL=1p
+
+
+********************************************************************************
+* 3. MEASUREMENTS: ONLY INPUT B SWITCHING (a=0, c=1: Y = NOT b, X = b)
+*    cross=3 -> 2nd rising edge of the input, cross=4 -> 2nd falling edge
+*    (works for any polarity, and skips the start-up edges)
+********************************************************************************
+* .measure tran td3_y_pi  trig v(b_in) val='vdd*0.5' cross=3
+* +                       targ v(y)    val='vdd*0.5' cross=3
+* .measure tran td4_y_pi  trig v(b_in) val='vdd*0.5' cross=4
+* +                       targ v(y)    val='vdd*0.5' cross=4
+* .measure tran td3_x_pi  trig v(b_in) val='vdd*0.5' cross=3
+* +                       targ v(x)    val='vdd*0.5' cross=3
+* .measure tran td4_x_pi  trig v(b_in) val='vdd*0.5' cross=4
+* +                       targ v(x)    val='vdd*0.5' cross=4
+
+* * ---- worst of the four delays for each definition
+* * .measure tran dmax_buf PARAM='max(max(td3_y_buf,td4_y_buf),max(td3_x_buf,td4_x_buf))'
+* .measure tran dmax_pi  PARAM='max(max(td3_y_pi,td4_y_pi),max(td3_x_pi,td4_x_pi))'
+
 
 ********************************************************************************
 * 4. ANALYSIS
@@ -197,6 +255,7 @@ vinputb c_in gnd pulse 0 vdd del trf trf pw_b per_b
 * Plain run: evaluates the design above (this is the active analysis)
 .tran 1p 'del+2*per_b'
 
+* Manual sweep
 * .tran 1p 'del+2*per_b' sweep wx2 lin 9 5u 9u
 * .tran 1p 'del+2*per_b' sweep wx1 lin 9 1.2u 2.4u
 * .tran 1p 'del+2*per_b' sweep wcn lin 9 0.5u 0.9u
@@ -209,37 +268,3 @@ vinputb c_in gnd pulse 0 vdd del trf trf pw_b per_b
 * .probe tran v(a_in) v(b_in) v(c_in) v(xfadder0.net200) v(x) v(y)
 
 .end
-
-*ALL CASES MEASUREMENTS
-* ********************************************************************************
-* * 3. MEASUREMENTS (delay from the input-buffer output; valid for any side-input vector)
-* *    cross=3 -> 2nd rising edge of the input, cross=4 -> 2nd falling edge
-* ********************************************************************************
-* .measure tran td3_y trig v(xfadder0.net200) val='vdd*0.5' cross=3
-* +                   targ v(y)               val='vdd*0.5' cross=3
-* .measure tran td4_y trig v(xfadder0.net200) val='vdd*0.5' cross=4
-* +                   targ v(y)               val='vdd*0.5' cross=4
-* * X only toggles if the other two inputs differ (here a=0, c=1); delete these two otherwise
-* .measure tran td3_x trig v(xfadder0.net200) val='vdd*0.5' cross=3
-* +                   targ v(x)               val='vdd*0.5' cross=3
-* .measure tran td4_x trig v(xfadder0.net200) val='vdd*0.5' cross=4
-* +                   targ v(x)               val='vdd*0.5' cross=4
-
-* ********************************************************************************
-* * 4. ANALYSIS
-* ********************************************************************************
-* .option delmax=2p
-* .tran 1p 'del+2*per_b'
-
-* * .tran 1p 'del+2*per_b' sweep wx2 lin 9 5u 9u
-* * .tran 1p 'del+2*per_b' sweep wx1 lin 9 1.2u 2.4u
-* * .tran 1p 'del+2*per_b' sweep wcn lin 9 0.5u 0.9u
-* * .tran 1p 'del+2*per_b' sweep wy2 lin 9 9u 15u
-* * .tran 1p 'del+2*per_b' sweep wy1 lin 9 2.6u 4.4u
-* * .tran 1p 'del+2*per_b' sweep wsn lin 9 2.6u 3.8u
-* * .tran 1p 'del+2*per_b' sweep wb3 lin 9 2.8u 4.2u
-* * .tran 1p 'del+2*per_b' sweep wb4 lin 9 3.6u 5.6u
-
-* * .probe tran v(a_in) v(b_in) v(c_in) v(xfadder0.net200) v(x) v(y)
-
-* .end
